@@ -126,18 +126,18 @@ async function fetchMappedUser(user_id: number): Promise<UserDTO> {
     if (!experiences || !Array.isArray(experiences)) return [];
     
     return experiences.map(exp => ({
-      id: exp.id,
-      user_id: exp.userId,
+      id: exp.id || 0,
+      user_id: exp.userId || exp.user_id || 0,
       title: exp.title || '',
       description: exp.description || '',
-      start_date: exp.startDate,
-      end_date: exp.endDate,
+      start_date: exp.startDate || exp.start_date,
+      end_date: exp.endDate || exp.end_date,
       organization: exp.organization || '',
-      organization_url: exp.organizationUrl || '',
-      still_working: exp.stillWorking || false,
-      years_experience: exp.yearsExperience || 0,
-      created_at: exp.createdAt,
-      updated_at: exp.updatedAt
+      organization_url: exp.organizationUrl || exp.organization_url || '',
+      still_working: exp.stillWorking !== undefined ? exp.stillWorking : (exp.still_working || false),
+      years_experience: exp.yearsExperience !== undefined ? exp.yearsExperience : (exp.years_experience || 0),
+      created_at: exp.createdAt || exp.created_at,
+      updated_at: exp.updatedAt || exp.updated_at
     }));
   };
 
@@ -659,12 +659,14 @@ export async function updateExperience(payload: {
     title: exp.title,
     description: exp.description,
     start_date: toIso(exp.start_date)!,
-    end_date: exp.still_working ? undefined : toIso(exp.end_date),
+    end_date: exp.still_working ? null : toIso(exp.end_date),
     organization: exp.organization,
     organization_url: exp.organization_url,
     still_working: exp.still_working,
     years_experience: exp.years_experience
   }
+
+  console.log('Updating experience with ID:', exp.id, 'API payload:', experienceForApi);
 
   const res = await fetch(`${AUTH_BASE_URL}/v1/auth/experience/${exp.id}`, {
     method: "PATCH",

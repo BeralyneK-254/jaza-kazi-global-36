@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog"
 import { Calendar, Edit, Trash2, Plus, Building, MapPin } from "lucide-react"
 import { ExperienceDTO } from "@/lib/api/auth"
-import { addExperience, updateExperience, deleteExperience } from "@/lib/api/auth"
+import { addExperience, updateExperience, deleteExperience, getUserProfile } from "@/lib/api/auth"
 import { toast } from "sonner"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -89,21 +89,36 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
               experience: { ...experienceData, id: editingExp.id, user_id: user.user_id }
             })
             console.log('Experience updated via API successfully')
+            
+            // Refresh user profile to get latest data
+            const updatedUser = await getUserProfile(user.user_id)
+            setUser(updatedUser)
+            onUpdate(updatedUser.experiences || [])
+            
+            toast.success("Experience updated successfully!")
+            
+            // Reset form and close dialog
+            setEditingExp(null)
+            setEditingIndex(null)
+            resetForm()
+            setIsAddDialogOpen(false)
           } catch (apiError) {
             console.error('API update failed:', apiError)
             throw apiError
           }
         } else {
-          console.log('Skipping API call - experience ID is 0 or invalid')
+          console.log('Skipping API call - experience ID is 0 or invalid, updating locally only')
+          // Update local state using index for unsaved experiences
+          const updatedExperiences = [...experiences]
+          updatedExperiences[editingIndex] = { ...experienceData, id: editingExp.id, user_id: user.user_id }
+          onUpdate(updatedExperiences)
+          
+          setEditingExp(null)
+          setEditingIndex(null)
+          resetForm()
+          setIsAddDialogOpen(false)
+          toast.success("Experience updated successfully!")
         }
-        
-        // Update local state using index
-        const updatedExperiences = [...experiences]
-        updatedExperiences[editingIndex] = { ...experienceData, id: editingExp.id }
-        onUpdate(updatedExperiences)
-        setEditingExp(null)
-        setEditingIndex(null)
-        toast.success("Experience updated successfully!")
       } else {
         // Add new experience
         console.log('Adding new experience')
@@ -115,10 +130,11 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         setUser(response.user)
         onUpdate(response.user.experiences || [])
         toast.success("Experience added successfully!")
+        
+        // Reset form and close dialog
+        resetForm()
+        setIsAddDialogOpen(false)
       }
-
-      resetForm()
-      setIsAddDialogOpen(false)
     } catch (error) {
       console.error('Error saving experience:', error)
       toast.error("Failed to save experience. Please try again.")
@@ -151,18 +167,24 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         try {
           await deleteExperience(exp.id)
           console.log('Experience deleted via API successfully')
+          
+          // Refresh user profile to get latest data
+          const updatedUser = await getUserProfile(user.user_id)
+          setUser(updatedUser)
+          onUpdate(updatedUser.experiences || [])
+          
+          toast.success("Experience deleted successfully!")
         } catch (apiError) {
           console.error('API delete failed:', apiError)
           throw apiError
         }
       } else {
         console.log('Skipping API call - experience ID is 0 or invalid, just removing locally')
+        // Update local state by removing from array for unsaved experiences
+        const updatedExperiences = experiences.filter((_, i) => i !== index)
+        onUpdate(updatedExperiences)
+        toast.success("Experience deleted successfully!")
       }
-      
-      // Update local state by removing from array
-      const updatedExperiences = experiences.filter((_, i) => i !== index)
-      onUpdate(updatedExperiences)
-      toast.success("Experience deleted successfully!")
     } catch (error) {
       console.error('Error deleting experience:', error)
       toast.error("Failed to delete experience. Please try again.")

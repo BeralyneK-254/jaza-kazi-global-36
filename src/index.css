@@ -1,0 +1,232 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* RemoKenya Design System - Kenyan-inspired colors and design tokens */
+
+@layer base {
+  :root {
+    /* Base colors */
+    --background: 0 0% 98%;
+    --foreground: 0 0% 15%;
+
+    /* Card system */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 15%;
+
+    /* Popover system */
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 15%;
+
+    /* Kenyan Flag Inspired Primary (Green) */
+    --primary: 120 100% 20%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 120 60% 85%;
+
+    /* Kenyan Flag Inspired Action (Red) */
+    --secondary: 0 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-light: 0 100% 95%;
+
+    /* Kenyan Flag Inspired Accent (Black) */
+    --accent: 0 0% 10%;
+    --accent-foreground: 0 0% 100%;
+    --accent-light: 0 0% 95%;
+
+    /* Muted grays */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    /* Status colors */
+    --success: 120 100% 20%;
+    --success-foreground: 0 0% 100%;
+    --warning: 45 100% 50%;
+    --warning-foreground: 0 0% 15%;
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Border and input */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 120 100% 20%;
+
+    /* Design tokens */
+    --radius: 0.75rem;
+
+    /* Kenyan brand color (combination of flag colors) */
+    --kenyan: 120 60% 30%;
+    --kenyan-foreground: 0 0% 100%;
+
+    /* Kenyan-inspired gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(120 100% 20%), hsl(120 80% 25%));
+    --gradient-accent: linear-gradient(135deg, hsl(0 100% 50%), hsl(0 80% 55%));
+    --gradient-hero: linear-gradient(135deg, hsl(120 100% 20%), hsl(0 100% 50%));
+
+    /* Modern shadows */
+    --shadow-card: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.06);
+    --shadow-elevated: 0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -2px hsl(0 0% 0% / 0.05);
+    --shadow-glow: 0 0 20px hsl(120 100% 20% / 0.3);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Base colors - darker theme */
+    --background: 0 0% 8%;
+    --foreground: 0 0% 95%;
+
+    /* Card system */
+    --card: 0 0% 12%;
+    --card-foreground: 0 0% 95%;
+
+    /* Popover system */
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    /* Kenyan Green - adjusted for dark mode */
+    --primary: 120 70% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Kenyan Red - adjusted for dark mode */
+    --secondary: 0 80% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* Kenyan Black - lighter for dark mode */
+    --accent: 0 0% 85%;
+    --accent-foreground: 0 0% 15%;
+
+    /* Muted grays for dark mode */
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 60%;
+
+    /* Status colors for dark mode */
+    --success: 120 70% 35%;
+    --success-foreground: 0 0% 100%;
+    --warning: 45 90% 60%;
+    --warning-foreground: 0 0% 15%;
+    --destructive: 0 80% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Borders and inputs */
+    --border: 0 0% 25%;
+    --input: 0 0% 25%;
+    --ring: 120 70% 35%;
+
+    /* Kenyan brand color for dark mode */
+    --kenyan: 120 50% 40%;
+    --kenyan-foreground: 0 0% 100%;
+
+    /* Sidebar colors for dark mode */
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 85%;
+    --sidebar-primary: 120 70% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 85%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 120 70% 35%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-['Poppins'];
+  }
+}
+
+@layer components {
+  .card-shadow {
+    box-shadow: var(--shadow-card);
+  }
+  
+  .card-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  
+  .glow-primary {
+    box-shadow: var(--shadow-glow);
+  }
+  
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+  
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+  
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  .transition-bounce {
+    transition: var(--transition-bounce);
+  }
+}
+
+/* Mobile responsiveness and touch targets */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+  
+  /* Ensure touch targets are at least 44px */
+  button, [role="button"], input, select, textarea {
+    min-height: 44px;
+  }
+  
+  /* Improve spacing on mobile */
+  .space-y-4 > * + * {
+    margin-top: 1.5rem;
+  }
+  
+  /* Mobile-friendly sidebar */
+  .sidebar-mobile {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* iOS Safari specific fixes */
+@supports (-webkit-touch-callout: none) {
+  input, textarea, select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+}
+
+/* Android Chrome specific fixes */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  select, input, textarea {
+    font-size: 16px;
+  }
+}

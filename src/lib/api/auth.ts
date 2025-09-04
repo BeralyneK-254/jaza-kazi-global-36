@@ -125,20 +125,25 @@ async function fetchMappedUser(user_id: number): Promise<UserDTO> {
   const parseExperiences = (experiences: any[]): ExperienceDTO[] => {
     if (!experiences || !Array.isArray(experiences)) return [];
     
-    return experiences.map(exp => ({
-      id: exp.id || 0,
-      user_id: exp.userId || exp.user_id || 0,
-      title: exp.title || '',
-      description: exp.description || '',
-      start_date: exp.startDate || exp.start_date,
-      end_date: exp.endDate || exp.end_date,
-      organization: exp.organization || '',
-      organization_url: exp.organizationUrl || exp.organization_url || '',
-      still_working: exp.stillWorking !== undefined ? exp.stillWorking : (exp.still_working || false),
-      years_experience: exp.yearsExperience !== undefined ? exp.yearsExperience : (exp.years_experience || 0),
-      created_at: exp.createdAt || exp.created_at,
-      updated_at: exp.updatedAt || exp.updated_at
-    }));
+    return experiences.map((exp, index) => {
+      // Generate a proper ID if not provided by backend
+      const experienceId = exp.id || exp.experience_id || (index + 1);
+      
+      return {
+        id: experienceId,
+        user_id: exp.userId || exp.user_id || 0,
+        title: exp.title || '',
+        description: exp.description || '',
+        start_date: exp.startDate || exp.start_date,
+        end_date: exp.endDate || exp.end_date,
+        organization: exp.organization || '',
+        organization_url: exp.organizationUrl || exp.organization_url || '',
+        still_working: exp.stillWorking !== undefined ? exp.stillWorking : (exp.still_working || false),
+        years_experience: exp.yearsExperience !== undefined ? exp.yearsExperience : (exp.years_experience || 0),
+        created_at: exp.createdAt || exp.created_at,
+        updated_at: exp.updatedAt || exp.updated_at
+      };
+    });
   };
 
   // Helper to map portfolio from backend format
@@ -669,7 +674,7 @@ export async function updateExperience(payload: {
   console.log('Updating experience with ID:', exp.id, 'API payload:', experienceForApi);
 
   const res = await fetch(`${AUTH_BASE_URL}/v1/auth/experience/${exp.id}`, {
-    method: "PATCH",
+    method: "PATCH", 
     headers: authHeaders(),
     body: JSON.stringify({ experience: experienceForApi }),
   });

@@ -78,46 +78,32 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
       console.log('Submitting experience:', { editingExp, editingIndex, experienceData })
 
       if (editingExp && editingIndex !== null) {
-        // Update existing experience
+        // Update existing experience - always try API call first
         console.log('Updating experience with ID:', editingExp.id)
+        console.log('Making API call to update experience')
         
-        if (editingExp.id && editingExp.id > 0) {
-          // Use dedicated endpoint for saved experiences
-          console.log('Making API call to update experience')
-          try {
-            await updateExperience({
-              experience: { ...experienceData, id: editingExp.id, user_id: user.user_id }
-            })
-            console.log('Experience updated via API successfully')
-            
-            // Refresh user profile to get latest data
-            const updatedUser = await getUserProfile(user.user_id)
-            setUser(updatedUser)
-            onUpdate(updatedUser.experiences || [])
-            
-            toast.success("Experience updated successfully!")
-            
-            // Reset form and close dialog
-            setEditingExp(null)
-            setEditingIndex(null)
-            resetForm()
-            setIsAddDialogOpen(false)
-          } catch (apiError) {
-            console.error('API update failed:', apiError)
-            throw apiError
-          }
-        } else {
-          console.log('Skipping API call - experience ID is 0 or invalid, updating locally only')
-          // Update local state using index for unsaved experiences
-          const updatedExperiences = [...experiences]
-          updatedExperiences[editingIndex] = { ...experienceData, id: editingExp.id, user_id: user.user_id }
-          onUpdate(updatedExperiences)
+        try {
+          await updateExperience({
+            experience: { ...experienceData, id: editingExp.id, user_id: user.user_id }
+          })
+          console.log('Experience updated via API successfully')
           
+          // Refresh user profile to get latest data
+          const updatedUser = await getUserProfile(user.user_id)
+          setUser(updatedUser)
+          onUpdate(updatedUser.experiences || [])
+          
+          toast.success("Experience updated successfully!")
+          
+          // Reset form state and close dialog
           setEditingExp(null)
           setEditingIndex(null)
           resetForm()
           setIsAddDialogOpen(false)
-          toast.success("Experience updated successfully!")
+        } catch (apiError) {
+          console.error('API update failed:', apiError)
+          toast.error("Failed to update experience. Please try again.")
+          throw apiError
         }
       } else {
         // Add new experience
@@ -131,7 +117,7 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         onUpdate(response.user.experiences || [])
         toast.success("Experience added successfully!")
         
-        // Reset form and close dialog
+        // Reset form state and close dialog
         resetForm()
         setIsAddDialogOpen(false)
       }
@@ -161,29 +147,22 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
     
     setLoading(true)
     try {
-      if (exp.id && exp.id > 0) {
-        // Use dedicated delete endpoint for saved experiences
-        console.log('Making API call to delete experience ID:', exp.id)
-        try {
-          await deleteExperience(exp.id)
-          console.log('Experience deleted via API successfully')
-          
-          // Refresh user profile to get latest data
-          const updatedUser = await getUserProfile(user.user_id)
-          setUser(updatedUser)
-          onUpdate(updatedUser.experiences || [])
-          
-          toast.success("Experience deleted successfully!")
-        } catch (apiError) {
-          console.error('API delete failed:', apiError)
-          throw apiError
-        }
-      } else {
-        console.log('Skipping API call - experience ID is 0 or invalid, just removing locally')
-        // Update local state by removing from array for unsaved experiences
-        const updatedExperiences = experiences.filter((_, i) => i !== index)
-        onUpdate(updatedExperiences)
+      // Always try API call first - treat all experiences as server-side
+      console.log('Making API call to delete experience ID:', exp.id)
+      try {
+        await deleteExperience(exp.id)
+        console.log('Experience deleted via API successfully')
+        
+        // Refresh user profile to get latest data
+        const updatedUser = await getUserProfile(user.user_id)
+        setUser(updatedUser)
+        onUpdate(updatedUser.experiences || [])
+        
         toast.success("Experience deleted successfully!")
+      } catch (apiError) {
+        console.error('API delete failed:', apiError)
+        toast.error("Failed to delete experience. Please try again.")
+        throw apiError
       }
     } catch (error) {
       console.error('Error deleting experience:', error)

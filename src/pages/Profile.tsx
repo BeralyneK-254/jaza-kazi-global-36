@@ -87,6 +87,7 @@ export default function Profile() {
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('')
   const [showPreview, setShowPreview] = useState(false)
   const [previewType, setPreviewType] = useState<'own' | 'client'>('own')
+  const [activeTab, setActiveTab] = useState<string>(() => localStorage.getItem('profileActiveTab') || (showPreview ? 'preview' : 'profile'))
   const [formData, setFormData] = useState({
     full_name: user?.full_name || '',
     bio: user?.bio || '',
@@ -129,6 +130,16 @@ export default function Profile() {
 
     fetchFullProfile()
   }, []) // Remove dependencies to prevent infinite loop
+
+  // Persist active tab selection across refreshes
+  useEffect(() => {
+    localStorage.setItem('profileActiveTab', activeTab)
+  }, [activeTab])
+
+  // If preview is toggled, switch to preview tab
+  useEffect(() => {
+    if (showPreview) setActiveTab('preview')
+  }, [showPreview])
 
   // Update formData when user data changes
   useEffect(() => {
@@ -243,7 +254,7 @@ export default function Profile() {
           <p className="text-muted-foreground mt-2">Manage your account and professional information</p>
         </div>
 
-        <Tabs defaultValue={showPreview ? "preview" : "profile"} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className={`grid w-full ${user?.role === 3 ? 'grid-cols-6' : 'grid-cols-4'}`}>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             {user?.role === 3 && <TabsTrigger value="skills">Skills</TabsTrigger>}

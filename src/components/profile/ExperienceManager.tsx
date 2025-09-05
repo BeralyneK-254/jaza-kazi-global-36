@@ -94,6 +94,8 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
           onUpdate(updatedUser.experiences || [])
           
           toast.success("Experience updated successfully!")
+          // Keep user on Experience tab after update
+          try { localStorage.setItem('profileActiveTab', 'experience') } catch {}
           
           // Reset form state and close dialog
           setEditingExp(null)
@@ -116,6 +118,8 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         setUser(response.user)
         onUpdate(response.user.experiences || [])
         toast.success("Experience added successfully!")
+        // Keep user on Experience tab after add
+        try { localStorage.setItem('profileActiveTab', 'experience') } catch {}
         
         // Reset form state and close dialog
         resetForm()
@@ -159,6 +163,7 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         onUpdate(updatedUser.experiences || [])
         
         toast.success("Experience deleted successfully!")
+        try { localStorage.setItem('profileActiveTab', 'experience') } catch {}
       } catch (apiError) {
         console.error('API delete failed:', apiError)
         toast.error("Failed to delete experience. Please try again.")

@@ -88,10 +88,12 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
           })
           console.log('Experience updated via API successfully')
           
-          // Refresh user profile to get latest data
-          const updatedUser = await getUserProfile(user.user_id)
-          setUser(updatedUser)
-          onUpdate(updatedUser.experiences || [])
+          // Optimistically update local state to avoid stale cache issues
+          const updatedExperiences = experiences.map((e, i) =>
+            i === editingIndex ? { ...experienceData, id: editingExp.id, user_id: user.user_id } : e
+          )
+          setUser({ ...user, experiences: updatedExperiences })
+          onUpdate(updatedExperiences)
           
           toast.success("Experience updated successfully!")
           // Keep user on Experience tab after update
@@ -102,6 +104,12 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
           setEditingIndex(null)
           resetForm()
           setIsAddDialogOpen(false)
+          
+          // Background refresh to reconcile with server once cache invalidates
+          getUserProfile(user.user_id).then((fresh) => {
+            setUser(fresh)
+            onUpdate(fresh.experiences || [])
+          }).catch(() => {})
         } catch (apiError) {
           console.error('API update failed:', apiError)
           toast.error("Failed to update experience. Please try again.")
@@ -157,13 +165,19 @@ export function ExperienceManager({ experiences, onUpdate }: ExperienceManagerPr
         await deleteExperience(exp.id)
         console.log('Experience deleted via API successfully')
         
-        // Refresh user profile to get latest data
-        const updatedUser = await getUserProfile(user.user_id)
-        setUser(updatedUser)
-        onUpdate(updatedUser.experiences || [])
+        // Optimistically update local state
+        const updatedExperiences = experiences.filter((_, i) => i !== index)
+        setUser({ ...user, experiences: updatedExperiences })
+        onUpdate(updatedExperiences)
         
         toast.success("Experience deleted successfully!")
         try { localStorage.setItem('profileActiveTab', 'experience') } catch {}
+        
+        // Background refresh to reconcile with server
+        getUserProfile(user.user_id).then((fresh) => {
+          setUser(fresh)
+          onUpdate(fresh.experiences || [])
+        }).catch(() => {})
       } catch (apiError) {
         console.error('API delete failed:', apiError)
         toast.error("Failed to delete experience. Please try again.")
